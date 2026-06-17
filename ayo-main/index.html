@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Push IMO 🍵</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Poppins:wght@300;400;500;600;700&display=swap');
+
+  :root{
+    --matcha-50:  #f3f6ed;
+    --matcha-100: #e2ead0;
+    --matcha-300: #adc28a;
+    --matcha-500: #6f8f4f;
+    --matcha-700: #45602f;
+    --matcha-900: #243a17;
+    --gold-300:   #e8c77a;
+    --gold-500:   #c79a3e;
+    --gold-700:   #8a6b22;
+    --cream:      #fbf8ef;
+    --ink:        #2b3220;
+    --ink-soft:   #5b6650;
+
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+
+    --shadow-soft: 0 18px 40px rgba(36, 58, 23, 0.18);
+    --shadow-inset: 0 1px 0 rgba(255,255,255,0.6) inset;
+
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body{
+    height:100%;
+    width:100%;
+    overflow-x:hidden;
+  }
+
+  body{
+    min-height:100vh;
+    min-height:100dvh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:'Poppins', sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 18% 12%, rgba(232,199,122,0.35), transparent 45%),
+      radial-gradient(circle at 85% 88%, rgba(111,143,79,0.35), transparent 50%),
+      linear-gradient(160deg, var(--matcha-900) 0%, var(--matcha-700) 38%, var(--matcha-500) 68%, var(--gold-500) 100%);
+    position:relative;
+    padding: max(20px, var(--safe-top)) 16px max(20px, var(--safe-bottom)) 16px;
+  }
+
+  /* ===== Ambient floating particles ===== */
+  #heartsContainer{
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .heart{
+    position:absolute;
+    bottom:-40px;
+    opacity:0;
+    will-change: transform, opacity;
+    animation: float 9s ease-in infinite;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15));
+  }
+
+  @keyframes float{
+    0%   { transform: translateY(0) rotate(0deg); opacity:0; }
+    10%  { opacity:0.85; }
+    85%  { opacity:0.6; }
+    100% { transform: translateY(-110vh) rotate(200deg); opacity:0; }
+  }
+
+  /* ===== Card ===== */
+  .card{
+    width:100%;
+    max-width:420px;
+    text-align:center;
+    padding: clamp(24px, 6vw, 38px) clamp(20px, 5.5vw, 34px);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(251,248,239,0.88));
+    border: 1px solid rgba(255,255,255,0.55);
+    box-shadow: var(--shadow-soft), var(--shadow-inset);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    position:relative;
+    z-index:10;
+    animation: cardIn 0.7s cubic-bezier(0.16,0.8,0.3,1) both;
+  }
+
+  @keyframes cardIn{
+    from{ opacity:0; transform: translateY(22px) scale(0.97); }
+    to{ opacity:1; transform: translateY(0) scale(1); }
+  }
+
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size: clamp(10.5px, 3vw, 11.5px);
+    letter-spacing: 0.18em;
+    text-transform:uppercase;
+    color: var(--gold-700);
+    font-weight:600;
+    background: var(--matcha-50);
+    border: 1px solid var(--matcha-100);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+
+  .gif-frame{
+    width:100%;
+    aspect-ratio: 16/10;
+    border-radius: var(--radius-md);
+    overflow:hidden;
+    position:relative;
+    box-shadow: 0 10px 26px rgba(36,58,23,0.22);
+    border: 1px solid rgba(111,143,79,0.18);
+    margin-bottom: 22px;
+  }
+
+  .gif-frame::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    background: linear-gradient(180deg, transparent 60%, rgba(36,58,23,0.28));
+    pointer-events:none;
+  }
+
+  .gif{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+
+  h1.title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size: clamp(20px, 5.4vw, 25px);
+    line-height:1.35;
+    color: var(--matcha-900);
+    margin-bottom:10px;
+  }
+
+  h1.title em{
+    font-style:italic;
+    color: var(--gold-700);
+  }
+
+  .subtext{
+    font-size: clamp(13.5px, 3.6vw, 15px);
+    line-height:1.6;
+    color: var(--ink-soft);
+    margin: 0 auto 6px;
+    max-width: 340px;
+  }
+
+  .subtext strong{
+    color: var(--matcha-700);
+    font-weight:600;
+  }
+
+  .divider{
+    width:46px;
+    height:3px;
+    border-radius:3px;
+    margin: 18px auto 18px;
+    background: linear-gradient(90deg, var(--matcha-500), var(--gold-500));
+  }
+
+  /* ===== Buttons ===== */
+  .buttons-container{
+    position:relative;
+    min-height: 64px;
+    margin: 8px 0 6px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap: 14px;
+    flex-wrap: nowrap;
+  }
+
+  .btn{
+    padding: 14px 28px;
+    border:none;
+    border-radius: 999px;
+    font-weight:600;
+    font-family:'Poppins', sans-serif;
+    font-size: clamp(14px, 3.8vw, 15.5px);
+    cursor:pointer;
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s ease;
+    white-space:nowrap;
+  }
+
+  #yesBtn{
+    background: linear-gradient(135deg, var(--matcha-700), var(--matcha-500));
+    color: var(--cream);
+    box-shadow: 0 8px 20px rgba(69, 96, 47, 0.35);
+    position:relative;
+    z-index:2;
+  }
+
+  #yesBtn:hover{ transform: translateY(-2px) scale(1.03); box-shadow: 0 10px 24px rgba(69, 96, 47, 0.42); }
+  #yesBtn:active{ transform: scale(0.97); }
+
+  #noBtn{
+    background: var(--matcha-50);
+    color: var(--ink-soft);
+    border: 1px solid var(--matcha-100);
+    box-shadow: 0 4px 12px rgba(36,58,23,0.08);
+    position:relative;
+    z-index:2;
+  }
+
+  /* When the dodge has been triggered at least once, switch to absolute
+     positioning within the safe play area so it can move freely. */
+  #noBtn.roaming{
+    position:absolute;
+  }
+
+  .play-area{
+    position:relative;
+    width:100%;
+    min-height: 64px;
+  }
+
+  .counter{
+    margin-top: 14px;
+    min-height: 18px;
+    font-size: clamp(11.5px, 3.2vw, 12.5px);
+    color: var(--ink-soft);
+    font-weight:500;
+    opacity:0.85;
+  }
+
+  /* ===== Success message ===== */
+  .message-box{
+    margin-top: 22px;
+    padding: 22px clamp(16px, 5vw, 24px);
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--matcha-700), var(--matcha-500));
+    color: var(--cream);
+    box-shadow: 0 14px 32px rgba(69,96,47,0.32);
+    animation: slideUp 0.55s cubic-bezier(0.16,0.8,0.3,1) both;
+  }
+
+  @keyframes slideUp{
+    from{ opacity:0; transform: translateY(18px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .message-box .badge{
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-300);
+    font-weight:700;
+    margin-bottom:8px;
+  }
+
+  .message-box p{
+    font-size: clamp(14.5px, 3.8vw, 16px);
+    margin-bottom: 18px;
+    font-weight:500;
+    line-height:1.5;
+  }
+
+  .links{
+    display:flex;
+    gap: 10px;
+    justify-content:center;
+    flex-wrap: wrap;
+  }
+
+  .links a{
+    text-decoration:none;
+    padding: 11px 20px;
+    border-radius: 999px;
+    background: var(--cream);
+    color: var(--matcha-700);
+    font-weight:600;
+    font-size: clamp(13px, 3.4vw, 14px);
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+  }
+
+  .links a:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.24);
+    background: var(--gold-300);
+  }
+
+  .hidden{ display:none !important; }
+
+  /* ===== Music toggle ===== */
+  .music-btn{
+    position:fixed;
+    top: max(18px, var(--safe-top));
+    right: 18px;
+    width: 50px;
+    height: 50px;
+    border-radius:50%;
+    border:none;
+    background: linear-gradient(135deg, var(--matcha-700), var(--gold-500));
+    color: var(--cream);
+    font-size: 20px;
+    cursor:pointer;
+    box-shadow: 0 8px 20px rgba(36,58,23,0.32);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .music-btn:hover{ transform: scale(1.08); }
+  .music-btn:active{ transform: scale(0.94); }
+
+  .music-btn.playing .music-icon{
+    animation: spinSlow 3.2s linear infinite;
+  }
+
+  @keyframes spinSlow{ from{ transform:rotate(0deg);} to{ transform:rotate(360deg);} }
+
+  .sparkle{
+    position:fixed;
+    font-size: 18px;
+    pointer-events:none;
+    z-index: 50;
+    animation: sparkleAnim 0.9s ease-out forwards;
+  }
+
+  @keyframes sparkleAnim{
+    0%{ opacity:1; transform: translate(0,0) scale(0.3); }
+    50%{ transform: scale(1.3); }
+    100%{ opacity:0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
+  }
+
+  .confetti{
+    position:fixed;
+    width:8px;
+    height:8px;
+    top:-10px;
+    z-index: 60;
+    animation: confettiFall 2.6s linear forwards;
+    border-radius:2px;
+  }
+
+  @keyframes confettiFall{
+    to{ transform: translateY(100vh) rotate(360deg); opacity:0; }
+  }
+
+  /* ===== Reduced motion ===== */
+  @media (prefers-reduced-motion: reduce){
+    .card, .message-box, .heart, .music-btn.playing .music-icon{ animation: none !important; }
+    .btn, #yesBtn:hover{ transition:none; }
+  }
+
+  /* ===== Fine-tuning for narrow phones (Samsung A36 ≈ 360–393px CSS width) ===== */
+  @media (max-width: 400px){
+    body{ padding: 16px 12px; }
+    .card{ padding: 22px 18px; border-radius: 18px; }
+    .gif-frame{ aspect-ratio: 16/11; }
+    .buttons-container{ gap: 10px; }
+    .btn{ padding: 13px 22px; }
+    .music-btn{ width:44px; height:44px; font-size:18px; top: max(14px, var(--safe-top)); right:14px; }
+    .links a{ padding: 10px 16px; }
+  }
+
+  @media (max-width: 340px){
+    .btn{ padding: 12px 18px; font-size: 13.5px; }
+  }
+
+  /* Landscape short-height safety (in case the phone rotates) */
+  @media (max-height: 480px){
+    .gif-frame{ display:none; }
+    .card{ padding: 18px 22px; }
+  }
+</style>
+</head>
+<body>
+  <div id="heartsContainer"></div>
+
+  <button id="musicBtn" class="music-btn" type="button" aria-label="Putar musik" title="Putar musik">
+    <span class="music-icon">🎵</span>
+  </button>
+
+  <main class="card">
+    <span class="eyebrow">🍵 Season 41 · Ranked Up</span>
+
+    <div class="gif-frame">
+      <img src="assets/bubu-dudu.gif" alt="Bubu and Dudu" class="gif" loading="lazy">
+    </div>
+
+    <h1 class="title">Malem, <em>Araa</em> 🌙<br>how's ur day??, semoga baik-baik aja ya.</h1>
+
+    <p class="subtext">Di S41 ini, mau push rank bareng aku nggak?</p>
+    <div class="divider"></div>
+    <p class="subtext">Yuk kita push sampai <strong>highrank kamu</strong> naik.
+    soalnya kalau <strong>tinggi badan</strong> kan udaa ndaa bisa nambah lagi 😄</p>
+
+    <div class="buttons-container">
+      <div class="play-area" id="playArea">
+        <button id="yesBtn" class="btn">Iya! 💜</button>
+        <button id="noBtn" class="btn">Tidak</button>
+      </div>
+    </div>
+
+    <div class="counter"><span id="escapeCounter"></span></div>
+
+    <div id="messageBox" class="message-box hidden">
+      <div class="badge">Yeay 🎉</div>
+      <p>Gas, langsung chat aku aja ya, cantik 💕</p>
+      <div class="links">
+        <a href="https://wa.me/6285718993124" target="_blank" rel="noopener">📱 WhatsApp</a>
+        <a href="https://instagram.com/jstmannn" target="_blank" rel="noopener">📸 Instagram</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const messageBox = document.getElementById('messageBox');
+    const buttonsContainer = document.querySelector('.buttons-container');
+    const playArea = document.getElementById('playArea');
+    const escapeCounter = document.getElementById('escapeCounter');
+    const heartsContainer = document.getElementById('heartsContainer');
+    const musicBtn = document.getElementById('musicBtn');
+
+    let escapeCount = 0;
+    let yesScale = 1;
+    let isPlaying = false;
+    let isRoaming = false;
+
+    const audio = new Audio('assets/sound.ogg');
+    audio.loop = true;
+    audio.volume = 0.5;
+
+    musicBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        audio.pause();
+        musicBtn.classList.remove('playing');
+        musicBtn.querySelector('.music-icon').textContent = '🎵';
+        isPlaying = false;
+      } else {
+        audio.play().catch(() => {
+          alert('Musik belum bisa diputar otomatis, coba tap sekali lagi ya 🎵');
+        });
+        musicBtn.classList.add('playing');
+        musicBtn.querySelector('.music-icon').textContent = '🎶';
+        isPlaying = true;
+      }
+    });
+
+    // ===== Ambient floating particles (matcha/gold palette) =====
+    const particles = ['🍵', '✨', '💚', '🪷', '💛'];
+    function createHeart() {
+      const el = document.createElement('div');
+      el.className = 'heart';
+      el.textContent = particles[Math.floor(Math.random() * particles.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.animationDelay = (Math.random() * 2) + 's';
+      el.style.fontSize = (Math.random() * 14 + 16) + 'px';
+      heartsContainer.appendChild(el);
+      setTimeout(() => el.remove(), 9500);
+    }
+    setInterval(createHeart, 700);
+
+    function createConfetti() {
+      const colors = ['#6f8f4f', '#45602f', '#e8c77a', '#c79a3e', '#fbf8ef'];
+      for (let i = 0; i < 36; i++) {
+        setTimeout(() => {
+          const c = document.createElement('div');
+          c.className = 'confetti';
+          c.style.left = Math.random() * 100 + '%';
+          c.style.background = colors[Math.floor(Math.random() * colors.length)];
+          document.body.appendChild(c);
+          setTimeout(() => c.remove(), 2700);
+        }, i * 28);
+      }
+    }
+
+    function createSparkle(x, y) {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.textContent = '✨';
+      s.style.left = x + 'px';
+      s.style.top = y + 'px';
+      s.style.setProperty('--tx', (Math.random() - 0.5) * 90 + 'px');
+      s.style.setProperty('--ty', (Math.random() - 0.5) * 90 + 'px');
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 950);
+    }
+
+    yesBtn.addEventListener('click', (e) => {
+      createConfetti();
+      createSparkle(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+      setTimeout(() => {
+        messageBox.classList.remove('hidden');
+        buttonsContainer.style.display = 'none';
+        escapeCounter.style.display = 'none';
+      }, 450);
+    });
+
+    // ===== "Tidak" dodge logic — bounded safely within the card/play area =====
+    function dodgeNoButton(clientX, clientY) {
+      const areaRect = playArea.getBoundingClientRect();
+
+      if (!isRoaming) {
+        // First trigger: switch to roaming mode, freeze the play-area height
+        // so layout doesn't jump, and seed noBtn's absolute position from
+        // its current spot.
+        playArea.style.height = areaRect.height + 'px';
+        const btnRect = noBtn.getBoundingClientRect();
+        noBtn.classList.add('roaming');
+        noBtn.style.left = (btnRect.left - areaRect.left) + 'px';
+        noBtn.style.top = (btnRect.top - areaRect.top) + 'px';
+        isRoaming = true;
+      }
+
+      escapeCount++;
+      escapeCounter.textContent = `Tombol "Tidak" kabur ${escapeCount}x 😄`;
+
+      yesScale = Math.min(yesScale + 0.045, 1.45);
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      const btnW = noBtn.offsetWidth;
+      const btnH = noBtn.offsetHeight;
+      const maxX = Math.max(areaRect.width - btnW - 4, 4);
+      const maxY = Math.max(areaRect.height - btnH - 4, 4);
+
+      const newX = Math.random() * maxX;
+      const newY = Math.random() * maxY;
+
+      noBtn.style.left = newX + 'px';
+      noBtn.style.top = newY + 'px';
+
+      const sparkleX = areaRect.left + newX + btnW / 2;
+      const sparkleY = areaRect.top + newY + btnH / 2;
+      createSparkle(sparkleX, sparkleY);
+    }
+
+    // Desktop: dodge on proximity
+    document.addEventListener('mousemove', (e) => {
+      const rect = noBtn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+      if (dist < 85) dodgeNoButton(e.clientX, e.clientY);
+    });
+
+    // Mobile/touch: dodge on tap/touch attempt
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      dodgeNoButton(t ? t.clientX : 0, t ? t.clientY : 0);
+    }, { passive: false });
+
+    // Fallback click (covers stray clicks that land despite the dodge)
+    noBtn.addEventListener('click', (e) => {
+      dodgeNoButton(e.clientX, e.clientY);
+    });
+
+    // Keep the button inside bounds if the viewport resizes (e.g. rotation)
+    window.addEventListener('resize', () => {
+      if (!isRoaming) return;
+      const areaRect = playArea.getBoundingClientRect();
+      const btnW = noBtn.offsetWidth;
+      const btnH = noBtn.offsetHeight;
+      const maxX = Math.max(areaRect.width - btnW - 4, 4);
+      const maxY = Math.max(areaRect.height - btnH - 4, 4);
+      noBtn.style.left = Math.min(parseFloat(noBtn.style.left) || 0, maxX) + 'px';
+      noBtn.style.top = Math.min(parseFloat(noBtn.style.top) || 0, maxY) + 'px';
+    });
+  </script>
+</body>
+</html>
